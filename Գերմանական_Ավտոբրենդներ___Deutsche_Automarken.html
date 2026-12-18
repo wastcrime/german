@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="hy" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Գերմանական Ավտոբրենդներ | Deutsche Automarken</title>
+  <!-- Tailwind CSS for responsive, modern styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* Base typography & smooth dark showroom theme */
+    :root {
+      --accent-1: #e11d48;
+      --accent-2: #f59e0b;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #070a11;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    .accent-text {
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .accent-btn {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      box-shadow: 0 8px 24px -6px var(--accent-1);
+    }
+    .accent-border {
+      border-color: var(--accent-1);
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .fade-in {
+      animation: fadeInUp 0.35s ease-out both;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom thin scrollbar for navigation tabs on mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-rose-500 selection:text-white">
+
+  <!-- Ambient subtle top glow -->
+  <div id="ambient-glow" class="pointer-events-none fixed inset-x-0 top-0 h-80 opacity-25 transition-all duration-700"
+       style="background: radial-gradient(ellipse 65% 55% at 50% 0%, var(--accent-1), transparent 75%);"></div>
+
+  <!-- Sticky Header & Navigation -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#070a11]/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Title -->
+      <button onclick="navigateTo('overview')" class="flex items-center gap-2.5 text-left shrink-0 group cursor-pointer">
+        <div class="w-9 h-9 rounded-xl accent-btn flex items-center justify-center font-black text-white text-sm tracking-tighter">
+          DE
+        </div>
+        <div class="leading-tight hidden sm:block">
+          <div id="site-title" class="text-sm font-extrabold tracking-tight text-white group-hover:text-rose-300 transition">
+            Գերմանական Ավտոբրենդներ
+          </div>
+          <div id="site-subtitle" class="text-[11px] font-medium text-slate-400">
+            Ինտերակտիվ շոուրում-ներկայացում
+          </div>
+        </div>
+      </button>
+
+      <!-- Top-Right Language Switcher -->
+      <div class="flex items-center gap-1 p-1 rounded-xl bg-white/5 border border-white/10 shrink-0" role="group" aria-label="Language switcher">
+        <button id="lang-hy" onclick="setLanguage('hy')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-950 shadow">
+          🇦🇲 Հայերեն
+        </button>
+        <button id="lang-de" onclick="setLanguage('de')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-300 hover:text-white">
+          🇩🇪 Deutsch
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="nav-tabs">
+      <!-- Populated dynamically by JS -->
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="app-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 relative z-10">
+    <!-- Populated dynamically by JS -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 py-6 text-center text-xs text-slate-500 mt-auto">
+    <div id="footer-text" class="max-w-7xl mx-auto px-4">
+      Գերմանական Ավտոբրենդներ | Deutsche Automarken — Porsche • Volkswagen • BMW • Mercedes-Benz • Audi
+    </div>
+  </footer>
+
+  <!-- Fullscreen Lightbox Modal -->
+  <div id="lightbox" onclick="closeLightbox(event)"
+       class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+    <button onclick="closeLightbox()"
+            class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl font-bold flex items-center justify-center cursor-pointer transition">
+      ✕
+    </button>
+    <div class="max-w-5xl w-full flex flex-col items-center gap-3" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="Car photo"
+           class="max-h-[80vh] w-auto max-w-full rounded-2xl object-contain border border-white/10 shadow-2xl" />
+      <p id="lightbox-caption" class="text-sm font-medium text-slate-300 text-center"></p>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA: BRANDS, VERIFIED PHOTOS, BILINGUAL CONTENT (HY / DE)
+    // =========================================================================
+    const BRANDS = [
+      {
+        id: 'porsche',
+        name: 'Porsche',
+        c1: '#dc2626',
+        c2: '#f59e0b',
+        founded: '1931 / 1952',
+        hq: { hy: 'Շտուտգարտ, Գերմանիա', de: 'Stuttgart, Deutschland' },
+        slogan: { hy: 'Սպորտային կատարելություն և ավանդույթ', de: 'Tradition, Kraft und Geschwindigkeit' },
+        flagship: 'Porsche 911 GT3 RS',
+        tech: { hy: 'Flat-6 շարժիչ և PDK', de: 'Boxermotor (Flat-6) & PDK' },
+        photos: [
+          {
+            url: 'https://i.etsystatic.com/40249492/r/il/880d96/5338387856/il_570xN.5338387856_7ky4.jpg',
+            labelHy: 'Porsche 911 GT3 RS – Արտաքին տեսք',
+            labelDe: 'Porsche 911 GT3 RS – Exterieur'
+          },
+          {
+            url: 'https://porschepictures.flowcenter.de/pmdb/thumbnail.cgi?id=298382&w=1935&h=1089&crop=1&public=1&cs=ddbe541a03109d8b',
+            labelHy: 'Porsche 911 GT3 RS – Սրահ և դետալներ',
+            labelDe: 'Porsche 911 GT3 RS – Interieur & Details'
+          }
+        ],
+        summary: {
+          hy: 'Գերմանական լեգենդար սպորտքարերի բրենդ՝ հիմնված Շտուտգարտում։ Հայտնի է իր ուժով, արագությամբ և 1952 թ. պատմական զինանշանով։',
+          de: 'Eine legendäre deutsche Sportwagenmarke aus Stuttgart – berühmt für Kraft, Geschwindigkeit und das historische Wappen von 1952.'
+        },
+        sections: {
+          hy: [
+            {
+              title: 'Porsche-ի զինանշանը (1952)',
+              text: 'Այն նախագծվել է 1952 թվականին և ունի վահանի ձև։ Զինանշանը խորհրդանշում է ընկերության գերմանական ծագումը, ավանդույթը, ուժը և արագությունը։'
+            },
+            {
+              title: 'Լոգոյի հիմնական տարրերը',
+              list: [
+                'Սև և կարմիր գույները ծագում են Վյուրտեմբերգի պատմական զինանշանից։',
+                'Ձին խորհրդանշում է Շտուտգարտ քաղաքը, որտեղ հիմնադրվել է ընկերությունը։',
+                'Եղջյուրները, ինչպես նաև սև և դեղին գույները, նույնպես կապված են Վյուրտեմբերգի պատմական զինանշանի հետ։',
+                'PORSCHE գրությունը տեղադրված է լոգոյի վերին հատվածում։'
+              ]
+            },
+            {
+              title: 'Սպորտային ժառանգություն',
+              text: 'Porsche 911 GT3 RS-ը և մյուս սպորտային մոդելները միավորում են մրցարշավային ինժեներությունը և առօրյա կատարելությունը՝ ապահովելով բացառիկ կառավարելիություն։'
+            }
+          ],
+          de: [
+            {
+              title: 'Das Porsche-Wappen (1952)',
+              text: 'Es wurde 1952 entworfen und hat die Form eines Schildes. Das Logo symbolisiert die deutsche Herkunft, die Tradition, die Kraft und die Geschwindigkeit des Unternehmens.'
+            },
+            {
+              title: 'Die wichtigsten Elemente des Logos',
+              list: [
+                'Die schwarzen und roten Farben stammen aus dem historischen Wappen Württembergs.',
+                'Das Pferd symbolisiert die Stadt Stuttgart, in der das Unternehmen gegründet wurde.',
+                'Die Hörner sowie die schwarzen und gelben Farben stehen ebenfalls in Verbindung mit dem historischen Wappen Württembergs.',
+                'Der Schriftzug PORSCHE befindet sich oben im Logo.'
+              ]
+            },
+            {
+              title: 'Sportwagen-Tradition',
+              text: 'Mit Ikonen wie dem Porsche 911 GT3 RS verbindet Porsche Rennsporttechnik, Präzision und zeitloses Design zu einem unverwechselbaren Fahrerlebnis.'
+            }
+          ]
+        }
+      },
+      {
+        id: 'volkswagen',
+        name: 'Volkswagen',
+        c1: '#0284c7',
+        c2: '#22d3ee',
+        founded: '1937',
+        hq: { hy: 'Վոլֆսբուրգ, Գերմանիա', de: 'Wolfsburg, Deutschland' },
+        slogan: { hy: 'Շարժունակություն միլիոնավոր մարդկանց համար', de: 'Mobilität für Millionen Menschen' },
+        flagship: 'Volkswagen Golf R',
+        tech: { hy: 'TSI Turbo, DSG և ID. էլեկտրահամակարգ', de: 'TSI Turbo, DSG & ID.-Elektroplattform' },
+        photos: [
+          {
+            url: 'https://media.chromedata.com/MediaGallery/media/MjkzOTU4Xk1lZGlhIEdhbGxlcnk/Zc_sLUqZww_Hq_9EzMzAjpJsP15OxeKMHRqaRBpEL9Rkz-F70gbWAbtJpzlmAg5lCREdixo_7NxxeGvxYMUiiA9Hn_7YxEEQ03o1Hj8HaEqZoAQuoZGYktm_JRuYamgUk_jA6TN5Q7ZUDO94ZQW6GmWTRIfGIJYYITKzsekuolJAE9j_rV8ZFu4uRmT-f9NbX4V25cSsu48/cc_2027VWC262089022_01_640_0E0E.png',
+            labelHy: 'Volkswagen Golf R – Արտաքին տեսք',
+            labelDe: 'Volkswagen Golf R – Exterieur'
+          },
+          {
+            url: 'https://paramount-performance.com/wp-content/uploads/2024/06/Golf-R-Cat-Back-Exhaust-5.jpg',
+            labelHy: 'Volkswagen Golf R – Հետևի և արտանետման տեսք',
+            labelDe: 'Volkswagen Golf R – Heck & Abgasanlage'
+          }
+        ],
+        summary: {
+          hy: 'Հիմնադրվել է 1937 թ. Վոլֆսբուրգում։ Աշխարհում հայտնի է լեգենդար Käfer-ով, Golf-ով և ժամանակակից ID. էլեկտրամոբիլներով։',
+          de: '1937 in Wolfsburg gegründet – weltberühmt durch den legendären VW Käfer, den Golf und die vollelektrische ID.-Familie.'
+        },
+        sections: {
+          hy: [
+            {
+              title: 'Պատմություն և հիմնադրում (1937)',
+              text: 'Volkswagen-ը հիմնադրվել է 1937 թվականին Վոլֆսբուրգում՝ «մեքենա ժողովրդի համար» գաղափարով։ Ընկերության նպատակն էր ստեղծել հասանելի, հուսալի և ընտանեկան ավտոմեքենա։'
+            },
+            {
+              title: 'Աշխարհահռչակ մոդելներ',
+              list: [
+                'VW Käfer (Բզեզ). վաճառվել է ավելի քան 21 միլիոն օրինակ։',
+                'VW Golf. 1974 թ.-ից վաճառվել է ավելի քան 35 միլիոն անգամ։',
+                'Polo, Passat, Tiguan և սպորտային Golf R։'
+              ]
+            },
+            {
+              title: 'Ապագան՝ ID. էլեկտրամոբիլներ',
+              text: 'Ամբողջովին էլեկտրական ID. ընտանիքով (օրինակ՝ ID.3 և ID.4) և ժամանակակից վարորդի օժանդակման համակարգերով Volkswagen-ը շարժվում է դեպի էկոլոգիապես մաքուր և թվային ապագա։'
+            }
+          ],
+          de: [
+            {
+              title: 'Geschichte & Gründung (1937)',
+              text: 'Volkswagen wurde 1937 in Wolfsburg mit der Idee gegründet, ein erschwingliches Familienauto – einen „Wagen für das Volk“ – zu bauen.'
+            },
+            {
+              title: 'Weltberühmte Modelle',
+              list: [
+                'VW Käfer: über 21 Millionen verkaufte Exemplare weltweit.',
+                'VW Golf: seit 1974 über 35 Millionen Mal verkauft.',
+                'Heute zählen auch Polo, Passat, Tiguan und der sportliche Golf R zu den Favoriten.'
+              ]
+            },
+            {
+              title: 'Zukunft: Die ID.-Familie',
+              text: 'Mit der vollelektrischen ID.-Familie (z. B. ID.3 und ID.4) sowie modernen Fahrerassistenzsystemen setzt Volkswagen auf nachhaltige und vernetzte Mobilität.'
+            }
+          ]
+        }
+      },
+      {
+        id: 'bmw',
+        name: 'BMW',
+        c1: '#2563eb',
+        c2: '#ef4444',
+        founded: '1916',
+        hq: { hy: 'Մյունխեն, Գերմանիա', de: 'München, Deutschland' },
+        slogan: { hy: 'Վարելու հաճույք', de: 'Freude am Fahren!' },
+        flagship: 'BMW M5 Sedan',
+        tech: { hy: 'BMW M, iDrive և Neue Klasse 2025', de: 'BMW M, iDrive & Neue Klasse 2025' },
+        photos: [
+          {
+            url: 'https://www.bmw-m.com/content/dam/bmw/marketBMW_M/www_bmw-m_com/all-models/m-automobile/m5-limousine/2024/bmw-m5-sedan-teaser-01.jpg',
+            labelHy: 'BMW M5 Sedan – Արտաքին տեսք',
+            labelDe: 'BMW M5 Limousine – Exterieur'
+          },
+          {
+            url: 'https://bmw.scene7.com/is/image/BMW/DI24_000209380-Retouched:3to2?fmt=webp-alpha&wid=2560&fit=constrain%2C1&attachment=true',
+            labelHy: 'BMW M5 Sedan – Սրահ և տեխնոլոգիա',
+            labelDe: 'BMW M5 Limousine – Interieur & Cockpit'
+          }
+        ],
+        summary: {
+          hy: 'Գերմանական որակ, նորարարություն և կիրք ավտոմեքենաների հանդեպ՝ 1916 թ.-ից Մյունխենում։',
+          de: 'Deutsche Qualität, Innovation und Leidenschaft für Autos – seit 1916 in München.'
+        },
+        chapters: {
+          hy: [
+            {
+              num: 1,
+              title: '1. BMW-ի պատմությունը',
+              text: 'BMW-ի պատմությունը սկսվում է 1916 թվականին Գերմանիայի Մյունխեն քաղաքում։ BMW-ն նշանակում է «Bayerische Motoren Werke»։ Սկզբում ընկերությունն արտադրում էր ինքնաթիռների շարժիչներ։ 1917 թ. պաշտոնապես ստացավ BMW անվանումը։ 1923 թ. ներկայացրեց իր առաջին մոտոցիկլետը՝ R 32-ը, 1928 թ. սկսեց ավտոմեքենաների արտադրությունը, իսկ 1929 թ. թողարկվեց առաջին BMW ավտոմեքենան։'
+            },
+            {
+              num: 2,
+              title: '2. BMW-ի լոգոն և նշանակությունը',
+              text: 'BMW-ի լոգոն ստեղծվել է 1917 թվականին։ Կապույտ և սպիտակ գույները խորհրդանշում են Բավարիան՝ BMW-ի հայրենիքը։ Թեև շատերը կարծում են, որ այն պատկերում է ինքնաթիռի պրոպելլեր, այդ կապն առաջացել է ավելի ուշ՝ 1929 թ. գովազդային պատկերների շնորհիվ։'
+            },
+            {
+              num: 3,
+              title: '3. Հետաքրքիր փաստեր BMW-ի մասին',
+              list: [
+                '1919 թ. BMW շարժիչով ինքնաթիռը հասավ 9.760 մետր բարձրության՝ սահմանելով համաշխարհային ռեկորդ։',
+                'Առաջին BMW մոտոցիկլետը R 32-ն էր (1923 թ.)։',
+                'Մյունխենի գլխամասային շենքն ունի չորս մխոցանի շարժիչի ձև։',
+                'BMW M-ը ստեղծում է հատկապես հզոր սպորտային ավտոմեքենաներ։',
+                'BMW Group-ի կազմում են նաև MINI-ն և Rolls-Royce Motor Cars-ը։',
+                'BMW-ն արտադրում է ոչ միայն ավտոմեքենաներ, այլև մոտոցիկլետներ։'
+              ]
+            },
+            {
+              num: 4,
+              title: '4. Ամենահայտնի BMW մոդելները',
+              list: [
+                'BMW 3er․ հայտնի է իր սպորտային վարումով և հարմարավետությամբ։',
+                'BMW M5․ առանձնահատուկ հզոր և սպորտային սեդան։',
+                'BMW X5․ ժամանակակից և հարմարավետ ընտանեկան SUV։',
+                'BMW i7․ շքեղ էլեկտրական սեդան՝ ժամանակակից տեխնոլոգիաներով։'
+              ]
+            },
+            {
+              num: 5,
+              title: '5. BMW ավտոմեքենաների առանձնահատկությունները',
+              list: [
+                'Ժամանակակից և նրբագեղ դիզայն։',
+                'Հզոր շարժիչներ, բարձր հարմարավետություն և անվտանգություն։',
+                'Նորարարական տեխնոլոգիաներ և բարձրորակ սրահ։',
+                'Թվային էկրաններ և վարորդի օժանդակման ժամանակակից համակարգեր։'
+              ]
+            },
+            {
+              num: 6,
+              title: '6. BMW թանգարան',
+              text: 'BMW թանգարանը գտնվում է Մյունխենում՝ BMW-ի գլխամասի և BMW Welt-ի կողքին։ Այցելուները կարող են տեսնել առաջին BMW մեքենաները, պատմական մոտոցիկլետները, BMW M սպորտքարերը և ավելի քան 100 տարվա տեխնիկական զարգացումը։'
+            },
+            {
+              num: 7,
+              title: '7. BMW-ի ապագան',
+              text: 'BMW-ն կենտրոնանում է էլեկտրամոբիլների և էկոլոգիապես մաքուր տեխնոլոգիաների վրա։ 2025 թ. ընկերությունը ներկայացրեց «Neue Klasse» սերնդի նոր էլեկտրական BMW iX3-ը՝ միավորելով թվային տեխնոլոգիաները, արհեստական բանականությունը և նոր մարտկոցները։'
+            },
+            {
+              num: 8,
+              title: '8. Ինչո՞ւ է BMW-ն այդքան հայտնի',
+              text: 'BMW-ն ամբողջ աշխարհում սիրված է, քանի որ միավորում է ավանդույթն ու ժամանակակից տեխնիկան՝ ապահովելով գերմանական որակ, հուսալիություն, սպորտայնություն և վարելու բացառիկ զգացողություն։'
+            },
+            {
+              num: 9,
+              title: '9. Ամփոփում',
+              text: 'BMW-ն ցույց է տալիս, թե ինչպես ինքնաթիռների շարժիչների արտադրությունից ծնվեց համաշխարհային ավտոբրենդ։ Այսօր BMW-ն գերմանական ինժեներական արվեստի խորհրդանիշ է։ BMW – Վարելու հաճույք։'
+            }
+          ],
+          de: [
+            {
+              num: 1,
+              title: '1. Die Geschichte von BMW',
+              text: 'Die Geschichte von BMW beginnt im Jahr 1916 in München, Deutschland. BMW steht für „Bayerische Motoren Werke“. Am Anfang produzierte BMW keine Autos, sondern Flugzeugmotoren. 1917 erhielt das Unternehmen offiziell den Namen BMW. 1923 stellte BMW sein erstes Motorrad, die R 32, vor. 1928 begann die Automobilproduktion und 1929 kam das erste BMW-Auto auf den Markt.'
+            },
+            {
+              num: 2,
+              title: '2. Das BMW-Logo und seine Bedeutung',
+              text: 'Das BMW-Logo wurde im Jahr 1917 geschaffen. Die blauen und weißen Farben symbolisieren Bayern, die Heimat von BMW. Viele Menschen glauben, dass das Logo einen Flugzeugpropeller darstellt – diese Verbindung entstand jedoch erst später, im Jahr 1929, durch Werbebilder. Heute ist es ein Symbol für Qualität, Eleganz und deutsche Ingenieurskunst.'
+            },
+            {
+              num: 3,
+              title: '3. Interessante Fakten über BMW',
+              list: [
+                '1919 erreichte ein Flugzeug mit BMW-Motor eine Höhe von 9.760 Metern (Weltrekord).',
+                'Das erste BMW-Motorrad hieß R 32 und wurde 1923 vorgestellt.',
+                'Das BMW-Hauptgebäude in München hat die Form eines Vierzylindermotors.',
+                'BMW M entwickelt besonders leistungsstarke Sportwagen.',
+                'Zur BMW Group gehören auch MINI und Rolls-Royce Motor Cars.',
+                'BMW stellt nicht nur Autos, sondern auch Motorräder her.'
+              ]
+            },
+            {
+              num: 4,
+              title: '4. Die bekanntesten BMW-Modelle',
+              list: [
+                'BMW 3er: Ein beliebtes Modell für sportliche Fahrweise und Komfort.',
+                'BMW M5: Ein besonders leistungsstarkes und sportliches Auto.',
+                'BMW X5: Ein modernes und komfortables SUV für Familien.',
+                'BMW i7: Eine luxuriöse elektrische Limousine mit moderner Technologie.'
+              ]
+            },
+            {
+              num: 5,
+              title: '5. Die Besonderheiten der BMW-Autos',
+              list: [
+                'Modernes und elegantes Design.',
+                'Leistungsstarke Motoren, hoher Komfort und Sicherheit.',
+                'Innovative Technologien und hochwertige Innenräume.',
+                'Digitale Bildschirme und moderne Fahrerassistenzsysteme.'
+              ]
+            },
+            {
+              num: 6,
+              title: '6. BMW Museum – Ein Ort voller Geschichte',
+              text: 'Das BMW Museum befindet sich in München direkt neben der BMW-Zentrale und der BMW Welt. Besucher entdecken dort die ersten BMW-Autos, historische Motorräder, Sportwagen der BMW M-Serie und über 100 Jahre Unternehmensgeschichte.'
+            },
+            {
+              num: 7,
+              title: '7. Die Zukunft von BMW',
+              text: 'BMW konzentriert sich immer stärker auf Elektroautos und umweltfreundliche Technologien. Im Jahr 2025 stellte BMW den neuen BMW iX3 der Fahrzeuggeneration „Neue Klasse“ vor – mit modernem Design, künstlicher Intelligenz, digitalen Systemen und neuen Batterietechnologien.'
+            },
+            {
+              num: 8,
+              title: '8. Warum ist BMW so berühmt?',
+              text: 'BMW verbindet Tradition und moderne Technik miteinander. Die Marke steht weltweit für deutsche Qualität, Zuverlässigkeit, Eleganz, sportlichen Charakter und ein besonderes Fahrerlebnis.'
+            },
+            {
+              num: 9,
+              title: '9. Zusammenfassung',
+              text: 'BMW zeigt eindrucksvoll, wie aus Flugzeugmotoren eine weltweit führende Automobilmarke entstand. Heute ist BMW ein Symbol deutscher Ingenieurskunst und moderner Technologie. BMW – Freude am Fahren!'
+            }
+          ]
+        }
+      },
+      {
+        id: 'mercedes',
+        name: 'Mercedes-Benz',
+        c1: '#10b981',
+        c2: '#94a3b8',
+        founded: '1886',
+        hq: { hy: 'Շտուտգարտ, Գերմանիա', de: 'Stuttgart, Deutschland' },
+        slogan: { hy: 'Շքեղություն, հարմարավետություն և անվտանգություն', de: 'Luxus, Komfort und Sicherheit' },
+        flagship: 'Mercedes-Benz S-Class',
+        tech: { hy: 'Ժամանակակից անվտանգության համակարգեր', de: 'Moderne Sicherheitssysteme & S-Klasse' },
+        photos: [
+          {
+            url: 'https://images.eu.ctfassets.net/enfsrdhqaxqf/52AsS3rHWGVoftIMV1HOAZ/e43fa1b1dbf62d82d95c404cb18edfc2/2027-S-SEDAN-LTG-02-DR.jpg',
+            labelHy: 'Mercedes-Benz S-Class – Շքեղ սեդան',
+            labelDe: 'Mercedes-Benz S-Klasse – Luxuslimousine'
+          },
+          {
+            url: 'https://carwow-uk-wp-3.imgix.net/2017-mercedes-s-class-2.jpg',
+            labelHy: 'Mercedes-Benz S-Class – Սրահ և դետալներ',
+            labelDe: 'Mercedes-Benz S-Klasse – Interieur & Details'
+          }
+        ],
+        summary: {
+          hy: 'Աշխարհի ամենահայտնի ավտոբրենդներից մեկը՝ ստեղծված Կառլ Բենցի կողմից 1886 թ.։',
+          de: 'Eine der bekanntesten und angesehensten Automarken der Welt – Pionier seit 1886.'
+        },
+        sections: {
+          hy: [
+            {
+              title: 'Ծագումը և հիմնադրումը (1886)',
+              text: 'Mercedes-Benz-ը գերմանական ավտոմոբիլային բրենդ է։ 1886 թվականին Կառլ Բենցը մշակեց բենզինային շարժիչով առաջին ավտոմեքենաներից մեկը։'
+            },
+            {
+              title: 'Անունը և լոգոն',
+              list: [
+                'Անունը․ Mercedes անունը ծագում է Էմիլ Ելինեկի դստեր՝ Մերսեդես Ելինեկի անունից։',
+                'Լոգոն․ եռագագաթ աստղը խորհրդանշում է ձգտումը դեպի բարձրագույն նվաճումներ՝ ցամաքում, ջրում և օդում։'
+              ]
+            },
+            {
+              title: 'Հռչակ և անվտանգություն',
+              text: 'Mercedes-Benz-ը համարվում է շքեղության, որակի և նորարարության խորհրդանիշ։ Ընկերությունը մեծ ուշադրություն է դարձնում ուղևորների անվտանգությանը և ստեղծում է անվտանգության ամենաարդի համակարգերը։'
+            }
+          ],
+          de: [
+            {
+              title: 'Herkunft & Gründung (1886)',
+              text: 'Mercedes-Benz ist eine deutsche Automarke und eine der bekanntesten und angesehensten Automarken der Welt. Im Jahr 1886 entwickelte Carl Benz eines der ersten Automobile mit Benzinmotor.'
+            },
+            {
+              title: 'Name & Logo',
+              list: [
+                'Name: Der Name Mercedes stammt vom Namen der Tochter von Emil Jellinek, Mercedes Jellinek.',
+                'Logo: Der dreizackige Stern symbolisiert das Streben nach Spitzenleistungen zu Land, zu Wasser und in der Luft.'
+              ]
+            },
+            {
+              title: 'Bekanntheit & Sicherheit',
+              text: 'Mercedes-Benz gilt als Symbol für Luxus, Qualität, Komfort, schönes Design und Innovation. Das Unternehmen legt großen Wert auf die Sicherheit der Fahrgäste und entwickelt moderne Sicherheitssysteme.'
+            }
+          ]
+        }
+      },
+      {
+        id: 'audi',
+        name: 'Audi',
+        c1: '#e11d48',
+        c2: '#a855f7',
+        founded: '1909',
+        hq: { hy: 'Ինգոլշտադտ, Գերմանիա', de: 'Ingolstadt, Deutschland' },
+        slogan: { hy: 'Առաջընթաց տեխնիկայի միջոցով', de: 'Vorsprung durch Technik' },
+        flagship: 'Audi RS7 Sportback',
+        tech: { hy: 'quattro լիաքարշ համակարգ', de: 'quattro Allradantrieb' },
+        photos: [
+          {
+            url: 'https://media.istockphoto.com/id/1412895269/photo/matte-black-audi-rs7.jpg?s=612x612&w=0&k=20&c=3UGLk8615h3daqzw84MuPtZ_miNU1zrJQzq3SMv9ySw=',
+            labelHy: 'Audi RS7 Sportback – Արտաքին տեսք',
+            labelDe: 'Audi RS7 Sportback – Exterieur'
+          },
+          {
+            url: 'https://www.marshallgoldman.com/imagetag/4437/6/l/Used-2025-Audi-RS-7-Performance-1749105948.jpg',
+            labelHy: 'Audi RS7 Performance – Կողային և հետևի տեսք',
+            labelDe: 'Audi RS7 Performance – Seiten- & Heckansicht'
+          }
+        ],
+        summary: {
+          hy: 'Հայտնի է ժամանակակից դիզայնով, quattro տեխնոլոգիայով և չորս օղակների խորհրդանիշով։',
+          de: 'Bekannt für modernes Design, starke Motoren, quattro-Allradantrieb und „Vorsprung durch Technik“.'
+        },
+        sections: {
+          hy: [
+            {
+              title: 'Տեխնոլոգիա և նորարարություն',
+              text: 'Audi-ն հայտնի է իր ժամանակակից դիզայնով, հզոր շարժիչներով և տեխնոլոգիական նորարարություններով։ Ընկերության կարգախոսն է՝ «Vorsprung durch Technik» (Առաջընթաց տեխնիկայի միջոցով)։'
+            },
+            {
+              title: 'Հետաքրքիր փաստեր',
+              list: [
+                'Audi-ն իր quattro տեխնոլոգիայով կարևոր դեր է խաղացել լիաքարշ համակարգերի զարգացման մեջ։',
+                'quattro-ն հատկապես հայտնի դարձավ ռալլիի մրցումների շնորհիվ՝ ապահովելով գերազանց կառավարելիություն։',
+                'Audi-ն մեծ ուշադրություն է դարձնում անվտանգությանը, թվային համակարգերին և էլեկտրական շարժիչներին։',
+                'Չորս օղակների լոգոն Audi-ի համաշխարհային խորհրդանիշն է։'
+              ]
+            }
+          ],
+          de: [
+            {
+              title: 'Technologie und Innovation',
+              text: 'Audi ist bekannt für sein modernes Design, seine leistungsstarken Motoren und seine technologischen Innovationen. Der Slogan des Unternehmens lautet „Vorsprung durch Technik“.'
+            },
+            {
+              title: 'Interessante Fakten',
+              list: [
+                'Audi spielte mit seiner quattro-Technologie eine wichtige Rolle bei der Entwicklung von Allradantriebssystemen.',
+                'Quattro wurde besonders durch Rallye-Wettbewerbe bekannt und sorgte für eine bessere Straßenlage und Fahrzeugkontrolle.',
+                'Audi legt großen Wert auf die Entwicklung von Fahrzeugsicherheit, digitalen Systemen und Elektromotoren.',
+                'Die vier Ringe des Audi-Logos stehen weltweit für Design und Ingenieurskunst.'
+              ]
+            }
+          ]
+        }
+      }
+    ];
+
+    // 10 Bilingual Quiz Questions
+    const QUIZ = [
+      {
+        qHy: 'Ո՞ր թվականին Կառլ Բենցը ստեղծեց բենզինային շարժիչով առաջին ավտոմեքենաներից մեկը։',
+        qDe: 'In welchem Jahr entwickelte Carl Benz eines der ersten Automobile mit Benzinmotor?',
+        optsHy: ['1886', '1916', '1937', '1952'],
+        optsDe: ['1886', '1916', '1937', '1952'],
+        ok: 0,
+        expHy: '1886 թվականին Կառլ Բենցը մշակեց բենզինային շարժիչով առաջին ավտոմեքենաներից մեկը։',
+        expDe: 'Im Jahr 1886 entwickelte Carl Benz eines der ersten Automobile mit Benzinmotor.'
+      },
+      {
+        qHy: 'Ի՞նչ են արտադրել BMW-ում սկզբնական շրջանում (1916 թ.)։',
+        qDe: 'Was produzierte BMW zu Beginn seiner Geschichte im Jahr 1916?',
+        optsHy: ['Մոտոցիկլետներ', 'Ինքնաթիռների շարժիչներ', 'Հեծանիվներ', 'Բեռնատարներ'],
+        optsDe: ['Motorräder', 'Flugzeugmotoren', 'Fahrräder', 'Lastwagen'],
+        ok: 1,
+        expHy: 'BMW-ն սկսել է իր գործունեությունը ինքնաթիռների շարժիչների արտադրությամբ։',
+        expDe: 'Die Geschichte von BMW begann mit der Herstellung von Flugzeugmotoren.'
+      },
+      {
+        qHy: 'Ի՞նչ է նշանակում Audi-ի «Vorsprung durch Technik» կարգախոսը։',
+        qDe: 'Wofür ist Audi mit der quattro-Technologie besonders berühmt geworden?',
+        optsHy: ['Հետևի քարշակ', 'Առաջընթաց տեխնիկայի միջոցով', 'Միայն էլեկտրաշարժիչ', 'Ծովային շարժիչներ'],
+        optsDe: ['Heckantrieb', 'Allradantrieb & Rallye-Erfolge', 'Flugzeugbau', 'Schiffsmotoren'],
+        ok: 1,
+        expHy: 'Audi-ն հայտնի է quattro լիաքարշ համակարգով և «Vorsprung durch Technik» կարգախոսով։',
+        expDe: 'quattro wurde durch Rallye-Wettbewerbe bekannt und sorgte für beste Fahrzeugkontrolle.'
+      },
+      {
+        qHy: 'Ո՞ր քաղաքն է խորհրդանշում Porsche-ի զինանշանի ձին։',
+        qDe: 'Welche Stadt symbolisiert das Pferd im Porsche-Wappen?',
+        optsHy: ['Մյունխեն', 'Վոլֆսբուրգ', 'Շտուտգարտ', 'Ինգոլշտադտ'],
+        optsDe: ['München', 'Wolfsburg', 'Stuttgart', 'Ingolstadt'],
+        ok: 2,
+        expHy: 'Ձին խորհրդանշում է Շտուտգարտ քաղաքը, որտեղ հիմնադրվել է Porsche-ը։',
+        expDe: 'Das Pferd symbolisiert die Stadt Stuttgart, in der das Unternehmen gegründet wurde.'
+      },
+      {
+        qHy: 'Ո՞ր թվականին է ստեղծվել Volkswagen-ը Վոլֆսբուրգում։',
+        qDe: 'In welchem Jahr wurde Volkswagen in Wolfsburg gegründet?',
+        optsHy: ['1916', '1929', '1937', '1952'],
+        optsDe: ['1916', '1929', '1937', '1952'],
+        ok: 2,
+        expHy: 'Volkswagen-ը հիմնադրվել է 1937 թվականին Վոլֆսբուրգում։',
+        expDe: 'Volkswagen wurde 1937 in Wolfsburg gegründet.'
+      },
+      {
+        qHy: 'Ու՞մ անունից է ծագում Mercedes անունը։',
+        qDe: 'Von wem stammt der Name Mercedes?',
+        optsHy: ['Կառլ Բենցի կնոջ', 'Մերսեդես Ելինեկի (Էմիլ Ելինեկի դստեր)', 'Մյունխենի քաղաքապետի', 'Առաջին վարորդի'],
+        optsDe: ['Carl Benz’ Frau', 'Mercedes Jellinek (Tochter von Emil Jellinek)', 'Einem Rennfahrer', 'Einer Stadt'],
+        ok: 1,
+        expHy: 'Անունը ծագում է Էմիլ Ելինեկի դստեր՝ Մերսեդես Ելինեկի անունից։',
+        expDe: 'Der Name Mercedes stammt vom Namen der Tochter von Emil Jellinek.'
+      },
+      {
+        qHy: 'Ի՞նչ են խորհրդանշում BMW-ի լոգոյի կապույտ և սպիտակ գույները։',
+        qDe: 'Was symbolisieren die blauen und weißen Farben im BMW-Logo?',
+        optsHy: ['Օվկիանոսը', 'Բավարիան՝ BMW-ի հայրենիքը', 'Արագությունը', 'Գերմանիայի դրոշը'],
+        optsDe: ['Den Himmel', 'Bayern, die Heimat von BMW', 'Die Donau', 'Das Meer'],
+        ok: 1,
+        expHy: 'Կապույտը և սպիտակը խորհրդանշում են Բավարիան։',
+        expDe: 'Die blauen und weißen Farben symbolisieren Bayern, die Heimat von BMW.'
+      },
+      {
+        qHy: 'Ի՞նչ է կոչվում BMW-ի նոր էլեկտրական սերունդը (2025 թ. iX3)։',
+        qDe: 'Wie heißt die neue elektrische BMW-Generation (z. B. neuer iX3 2025)?',
+        optsHy: ['Neue Klasse', 'Future One', 'Eco Drive', 'M Power'],
+        optsDe: ['Neue Klasse', 'Future One', 'Eco Drive', 'M Power'],
+        ok: 0,
+        expHy: '2025 թ. ներկայացվեց «Neue Klasse» սերնդի BMW iX3-ը։',
+        expDe: 'Im Jahr 2025 stellte BMW den neuen iX3 der Generation „Neue Klasse“ vor.'
+      },
+      {
+        qHy: 'Ո՞ր թվականին է նախագծվել Porsche-ի վահանաձև զինանշանը։',
+        qDe: 'In welchem Jahr wurde das schildförmige Porsche-Wappen entworfen?',
+        optsHy: ['1931', '1945', '1952', '1963'],
+        optsDe: ['1931', '1945', '1952', '1963'],
+        ok: 2,
+        expHy: 'Porsche-ի զինանշանը նախագծվել է 1952 թվականին։',
+        expDe: 'Das Porsche-Wappen wurde im Jahr 1952 entworfen.'
+      },
+      {
+        qHy: 'Ո՞րն է Volkswagen-ի ամենավաճառված ժամանակակից մոդելներից մեկը (35+ մլն)։',
+        qDe: 'Welches Volkswagen-Modell wurde seit 1974 über 35 Millionen Mal verkauft?',
+        optsHy: ['VW Touareg', 'VW Golf', 'VW Scirocco', 'VW Phaeton'],
+        optsDe: ['VW Touareg', 'VW Golf', 'VW Scirocco', 'VW Phaeton'],
+        ok: 1,
+        expHy: 'VW Golf-ը 1974 թ.-ից վաճառվել է ավելի քան 35 միլիոն անգամ։',
+        expDe: 'Der VW Golf wurde seit 1974 über 35 Millionen Mal verkauft.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let currentLang = 'hy'; // Launches by default in Armenian
+    let currentView = 'overview';
+    let activePhotoIdx = { porsche: 0, volkswagen: 0, bmw: 0, mercedes: 0, audi: 0 };
+    let bmwChapter = 'all';
+    let quizAnswers = {};
+
+    // =========================================================================
+    // 3. SIMPLE & RELIABLE 2-SECOND WEB AUDIO ENGINE SOUND (NO LOOPS/CANVAS)
+    // =========================================================================
+    function playEngineRev(brandId) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const profiles = {
+          porsche: { f1: 72, peak: 260, type: 'sawtooth', cutoff: 1400 },
+          volkswagen: { f1: 58, peak: 175, type: 'sawtooth', cutoff: 1000 },
+          bmw: { f1: 50, peak: 195, type: 'sawtooth', cutoff: 1150 },
+          mercedes: { f1: 42, peak: 140, type: 'sawtooth', cutoff: 820 },
+          audi: { f1: 48, peak: 185, type: 'sawtooth', cutoff: 1100 }
+        };
+        const p = profiles[brandId] || profiles.porsche;
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc1.type = p.type;
+        osc2.type = 'triangle';
+
+        osc1.frequency.setValueAtTime(p.f1, now);
+        osc1.frequency.exponentialRampToValueAtTime(p.peak, now + 0.9);
+        osc1.frequency.exponentialRampToValueAtTime(p.f1 * 1.1, now + 1.9);
+
+        osc2.frequency.setValueAtTime(p.f1 * 1.5, now);
+        osc2.frequency.exponentialRampToValueAtTime(p.peak * 1.5, now + 0.9);
+        osc2.frequency.exponentialRampToValueAtTime(p.f1 * 1.6, now + 1.9);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(300, now);
+        filter.frequency.exponentialRampToValueAtTime(p.cutoff, now + 0.9);
+        filter.frequency.exponentialRampToValueAtTime(320, now + 1.95);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.2);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.9);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 2.05);
+        osc2.stop(now + 2.05);
+      } catch (e) {
+        // Gracefully ignore if browser blocks audio
+      }
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION, LANGUAGE & THEME
+    // =========================================================================
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      const hyBtn = document.getElementById('lang-hy');
+      const deBtn = document.getElementById('lang-de');
+      if (lang === 'hy') {
+        hyBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-950 shadow';
+        deBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-300 hover:text-white';
+      } else {
+        deBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-950 shadow';
+        hyBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-300 hover:text-white';
+      }
+      renderAll();
+    }
+
+    function navigateTo(view) {
+      currentView = view;
+      const brand = BRANDS.find(b => b.id === view);
+      const root = document.documentElement;
+      if (brand) {
+        root.style.setProperty('--accent-1', brand.c1);
+        root.style.setProperty('--accent-2', brand.c2);
+      } else {
+        root.style.setProperty('--accent-1', '#e11d48');
+        root.style.setProperty('--accent-2', '#f59e0b');
+      }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectPhoto(brandId, idx) {
+      activePhotoIdx[brandId] = idx;
+      renderMain();
+    }
+
+    function openLightbox(url, caption) {
+      const lb = document.getElementById('lightbox');
+      document.getElementById('lightbox-img').src = url;
+      document.getElementById('lightbox-caption').textContent = caption || '';
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById('lightbox');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+    }
+
+    function imgFallback(brandName) {
+      return `https://placehold.co/900x520/0f172a/f8fafc?text=${encodeURIComponent(brandName)}`;
+    }
+
+    // =========================================================================
+    // 5. RENDER FUNCTIONS
+    // =========================================================================
+    function renderHeaderAndNav() {
+      const isHy = currentLang === 'hy';
+      document.getElementById('site-title').textContent = isHy
+        ? 'Գերմանական Ավտոբրենդներ'
+        : 'Deutsche Automarken';
+      document.getElementById('site-subtitle').textContent = isHy
+        ? 'Ինտերակտիվ շոուրում-ներկայացում'
+        : 'Interaktive Showroom-Präsentation';
+
+      const tabs = [
+        { id: 'overview', label: isHy ? 'Գլխավոր' : 'Übersicht' },
+        ...BRANDS.map(b => ({ id: b.id, label: b.name })),
+        { id: 'comparison', label: isHy ? 'Համեմատություն' : 'Vergleich' },
+        { id: 'quiz', label: isHy ? 'Վիկտորինա (10)' : 'Quiz (10)' }
+      ];
+
+      document.getElementById('nav-tabs').innerHTML = tabs.map(t => {
+        const active = currentView === t.id;
+        return `
+          <button onclick="navigateTo('${t.id}')"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+              active
+                ? 'accent-btn text-white'
+                : 'bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10'
+            }">
+            ${t.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderOverview() {
+      const isHy = currentLang === 'hy';
+      return `
+        <div class="fade-in space-y-8">
+          <div class="text-center max-w-3xl mx-auto py-4">
+            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-white/5 border border-white/10 text-amber-300 mb-3">
+              ${isHy ? 'Ինժեներական արվեստ և ավանդույթ' : 'Ingenieurskunst & Tradition'}
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white">
+              <span class="accent-text">${isHy ? 'Գերմանական Ավտոբրենդներ' : 'Deutsche Automarken'}</span>
+            </h1>
+            <p class="mt-3 text-sm sm:text-base text-slate-400">
+              ${isHy
+                ? 'Ընտրեք ցանկացած բրենդ՝ ուսումնասիրելու նրա պատմությունը, լուսանկարները և լսելու շարժիչի ձայնը։'
+                : 'Wähle eine Marke aus, um Geschichte, Fotos und Motorsound interaktiv zu entdecken.'}
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${BRANDS.map(b => `
+              <div onclick="navigateTo('${b.id}')"
+                   class="glass-card rounded-2xl overflow-hidden cursor-pointer group hover:-translate-y-1 transition duration-300 flex flex-col">
+                <div class="relative aspect-[16/10] bg-slate-900 overflow-hidden">
+                  <img src="${b.photos[0].url}"
+                       alt="${b.flagship}"
+                       onerror="this.onerror=null;this.src='${imgFallback(b.name)}';"
+                       class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-[#070a11] via-transparent to-transparent opacity-80"></div>
+                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider bg-black/60 border border-white/15 text-white">
+                    ${b.founded}
+                  </span>
+                </div>
+                <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+                  <div>
+                    <h2 class="text-xl font-extrabold text-white">${b.name}</h2>
+                    <p class="text-xs font-semibold text-slate-400 mt-0.5">${b.flagship}</p>
+                    <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                      ${isHy ? b.summary.hy : b.summary.de}
+                    </p>
+                  </div>
+                  <div class="pt-2 flex items-center justify-between text-xs font-bold" style="color:${b.c2}">
+                    <span>${isHy ? 'Բացել բաժինը →' : 'Marke öffnen →'}</span>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+
+            <!-- Quiz Shortcut Card -->
+            <div onclick="navigateTo('quiz')"
+                 class="glass-card rounded-2xl p-6 cursor-pointer group hover:-translate-y-1 transition duration-300 flex flex-col justify-between border-dashed border-2 border-white/15">
+              <div>
+                <div class="w-12 h-12 rounded-2xl accent-btn flex items-center justify-center text-2xl mb-4">
+                  🏆
+                </div>
+                <h2 class="text-xl font-extrabold text-white">
+                  ${isHy ? 'Ինտերակտիվ Վիկտորինա' : 'Interaktives Quiz'}
+                </h2>
+                <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                  ${isHy
+                    ? 'Ստուգիր քո գիտելիքները գերմանական 5 ավտոբրենդների մասին 10 հարցից բաղկացած թեստով։'
+                    : 'Teste dein Wissen über alle 5 deutschen Automarken mit 10 spannenden Fragen.'}
+                </p>
+              </div>
+              <div class="mt-5 inline-flex items-center gap-2 text-xs font-extrabold text-amber-300">
+                ${isHy ? 'Սկսել վիկտորինան →' : 'Quiz starten →'}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBrandPage(b) {
+      const isHy = currentLang === 'hy';
+      const pIdx = activePhotoIdx[b.id] || 0;
+      const activePhoto = b.photos[pIdx] || b.photos[0];
+      const activeLabel = isHy ? activePhoto.labelHy : activePhoto.labelDe;
+
+      let contentHtml = '';
+      if (b.id === 'bmw') {
+        const chapters = isHy ? b.chapters.hy : b.chapters.de;
+        const filtered = bmwChapter === 'all'
+          ? chapters
+          : chapters.filter(c => String(c.num) === String(bmwChapter));
+
+        const filterPills = `
+          <div class="flex flex-wrap gap-1.5 mb-5">
+            <button onclick="bmwChapter='all'; renderMain();"
+              class="px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition ${
+                bmwChapter === 'all' ? 'accent-btn text-white' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10'
+              }">
+              ${isHy ? 'Բոլորը (9)' : 'Alle (9)'}
+            </button>
+            ${chapters.map(c => `
+              <button onclick="bmwChapter='${c.num}'; renderMain();"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition ${
+                  String(bmwChapter) === String(c.num) ? 'accent-btn text-white' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10'
+                }">
+                ${c.num}
+              </button>
+            `).join('')}
+          </div>
+        `;
+
+        contentHtml = filterPills + `
+          <div class="space-y-4">
+            ${filtered.map(c => `
+              <div class="glass-card rounded-2xl p-5">
+                <h3 class="text-base sm:text-lg font-extrabold text-white mb-2">${c.title}</h3>
+                ${c.text ? `<p class="text-sm text-slate-300 leading-relaxed">${c.text}</p>` : ''}
+                ${c.list ? `
+                  <ul class="mt-2 space-y-1.5 text-sm text-slate-300 list-disc pl-5">
+                    ${c.list.map(item => `<li>${item}</li>`).join('')}
+                  </ul>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        const secs = isHy ? b.sections.hy : b.sections.de;
+        contentHtml = `
+          <div class="space-y-4">
+            ${secs.map(s => `
+              <div class="glass-card rounded-2xl p-5">
+                <h3 class="text-base sm:text-lg font-extrabold text-white mb-2">${s.title}</h3>
+                ${s.text ? `<p class="text-sm text-slate-300 leading-relaxed">${s.text}</p>` : ''}
+                ${s.list ? `
+                  <ul class="mt-2 space-y-1.5 text-sm text-slate-300 list-disc pl-5">
+                    ${s.list.map(item => `<li>${item}</li>`).join('')}
+                  </ul>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="fade-in space-y-6">
+          <!-- Brand Header -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <button onclick="navigateTo('overview')" class="text-xs font-bold text-slate-400 hover:text-white mb-2 inline-flex items-center gap-1 cursor-pointer">
+                ← ${isHy ? 'Վերադառնալ գլխավոր' : 'Zurück zur Übersicht'}
+              </button>
+              <h1 class="text-3xl sm:text-5xl font-black tracking-tight">
+                <span class="accent-text">${b.name}</span>
+              </h1>
+              <p class="text-sm text-slate-400 mt-1">${isHy ? b.slogan.hy : b.slogan.de}</p>
+            </div>
+            <!-- Simple 2-second Engine Sound Button -->
+            <button onclick="playEngineRev('${b.id}')"
+              class="accent-btn px-5 py-2.5 rounded-xl text-sm font-extrabold text-white flex items-center justify-center gap-2 cursor-pointer hover:opacity-95 active:scale-95 transition shrink-0">
+              <span>🔊</span>
+              <span>${isHy ? 'Լսել շարժիչի ձայնը' : 'Motorsound testen'}</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left: Photo Gallery & Specs -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="glass-card rounded-2xl overflow-hidden">
+                <div class="relative aspect-[16/10] bg-slate-900 cursor-zoom-in group"
+                     onclick="openLightbox('${activePhoto.url}', '${activeLabel.replace(/'/g, "\\'")}')">
+                  <img src="${activePhoto.url}"
+                       alt="${activeLabel}"
+                       onerror="this.onerror=null;this.src='${imgFallback(b.name)}';"
+                       class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                  <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/65 border border-white/15 text-[11px] font-bold text-white">
+                    🔍 ${isHy ? 'Մեծացնել' : 'Vollbild'}
+                  </span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 p-3 bg-slate-950/60">
+                  ${b.photos.map((ph, idx) => `
+                    <button onclick="selectPhoto('${b.id}', ${idx})"
+                      class="rounded-xl overflow-hidden border-2 transition cursor-pointer aspect-[16/10] ${
+                        idx === pIdx ? 'accent-border opacity-100' : 'border-transparent opacity-60 hover:opacity-100'
+                      }">
+                      <img src="${ph.url}"
+                           alt="${isHy ? ph.labelHy : ph.labelDe}"
+                           onerror="this.onerror=null;this.src='${imgFallback(b.name)}';"
+                           class="w-full h-full object-cover" />
+                    </button>
+                  `).join('')}
+                </div>
+                <p class="px-4 pb-3 text-xs text-slate-400 font-medium">${activeLabel}</p>
+              </div>
+
+              <!-- Key Specs -->
+              <div class="glass-card rounded-2xl p-4 grid grid-cols-2 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-white/5">
+                  <div class="text-slate-400">${isHy ? 'Հիմնադրում' : 'Gründung'}</div>
+                  <div class="font-extrabold text-white mt-0.5">${b.founded}</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5">
+                  <div class="text-slate-400">${isHy ? 'Գլխամաս' : 'Hauptsitz'}</div>
+                  <div class="font-extrabold text-white mt-0.5">${isHy ? b.hq.hy : b.hq.de}</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 col-span-2">
+                  <div class="text-slate-400">${isHy ? 'Ֆլագման մոդել' : 'Flaggschiff-Modell'}</div>
+                  <div class="font-extrabold text-white mt-0.5">${b.flagship}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Detailed Bilingual Text -->
+            <div class="lg:col-span-7">
+              ${contentHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderComparison() {
+      const isHy = currentLang === 'hy';
+      return `
+        <div class="fade-in space-y-6">
+          <div>
+            <h1 class="text-3xl font-black"><span class="accent-text">${isHy ? 'Բրենդների Համեմատություն' : 'Markenvergleich'}</span></h1>
+            <p class="text-sm text-slate-400 mt-1">
+              ${isHy ? 'Բոլոր 5 գերմանական ավտոարտադրողները մեկ աղյուսակում' : 'Alle 5 deutschen Automobilhersteller im Überblick'}
+            </p>
+          </div>
+          <div class="glass-card rounded-2xl overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[680px]">
+              <thead>
+                <tr class="border-b border-white/10 text-xs uppercase tracking-wider text-slate-400 bg-white/5">
+                  <th class="p-4 font-bold">${isHy ? 'Բրենդ' : 'Marke'}</th>
+                  <th class="p-4 font-bold">${isHy ? 'Հիմնադրում' : 'Gründung'}</th>
+                  <th class="p-4 font-bold">${isHy ? 'Գլխամաս' : 'Hauptsitz'}</th>
+                  <th class="p-4 font-bold">${isHy ? 'Կարգախոս / Արժեք' : 'Slogan / Wert'}</th>
+                  <th class="p-4 font-bold">${isHy ? 'Ֆլագման' : 'Flaggschiff'}</th>
+                  <th class="p-4 font-bold">${isHy ? 'Տեխնոլոգիա' : 'Signatur-Technik'}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/10 text-sm">
+                ${BRANDS.map(b => `
+                  <tr onclick="navigateTo('${b.id}')" class="hover:bg-white/5 transition cursor-pointer">
+                    <td class="p-4 font-extrabold text-white">${b.name}</td>
+                    <td class="p-4 text-slate-300">${b.founded}</td>
+                    <td class="p-4 text-slate-300">${isHy ? b.hq.hy : b.hq.de}</td>
+                    <td class="p-4 text-slate-300">${isHy ? b.slogan.hy : b.slogan.de}</td>
+                    <td class="p-4 text-slate-200 font-semibold">${b.flagship}</td>
+                    <td class="p-4 text-slate-300">${isHy ? b.tech.hy : b.tech.de}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuiz() {
+      const isHy = currentLang === 'hy';
+      const total = QUIZ.length;
+      const answeredCount = Object.keys(quizAnswers).length;
+      const correctCount = QUIZ.reduce((acc, q, i) => acc + (quizAnswers[i] === q.ok ? 1 : 0), 0);
+      const pct = Math.round((answeredCount / total) * 100);
+
+      let rankHtml = '';
+      if (answeredCount === total) {
+        const scorePct = Math.round((correctCount / total) * 100);
+        const rank = scorePct >= 90
+          ? (isHy ? 'Ավտոմոբիլային վարպետ 🏆' : 'Automobil-Meister 🏆')
+          : scorePct >= 60
+            ? (isHy ? 'Գերազանց գիտակ 🚗' : 'Starker Kenner 🚗')
+            : (isHy ? 'Սկսնակ սիրահար ⭐' : 'Nachwuchs-Fan ⭐');
+        rankHtml = `
+          <div class="glass-card rounded-2xl p-6 text-center border border-amber-400/40 bg-amber-500/10 space-y-3">
+            <div class="text-3xl font-black text-white">${correctCount} / ${total} (${scorePct}%)</div>
+            <div class="text-lg font-extrabold text-amber-300">${rank}</div>
+            <button onclick="quizAnswers={}; renderMain();"
+              class="accent-btn px-5 py-2 rounded-xl text-sm font-bold text-white cursor-pointer">
+              ${isHy ? '↻ Կրկնել վիկտորինան' : '↻ Quiz neu starten'}
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="fade-in max-w-3xl mx-auto space-y-6">
+          <div>
+            <h1 class="text-3xl font-black"><span class="accent-text">${isHy ? 'Վիկտորինա (10 հարց)' : 'Marken-Quiz (10 Fragen)'}</span></h1>
+            <p class="text-sm text-slate-400 mt-1">
+              ${isHy ? 'Պատասխանիր բոլոր 10 հարցերին՝ իմանալու քո արդյունքը։' : 'Beantworte alle 10 Fragen und erhalte sofortige Erklärungen.'}
+            </p>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="glass-card rounded-2xl p-4 space-y-2">
+            <div class="flex justify-between text-xs font-bold text-slate-300">
+              <span>${isHy ? 'Առաջընթաց' : 'Fortschritt'}: ${answeredCount} / ${total}</span>
+              <span>${isHy ? 'Ճիշտ պատասխաններ' : 'Richtig'}: ${correctCount}</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background: linear-gradient(90deg, var(--accent-1), var(--accent-2));"></div>
+            </div>
+          </div>
+
+          ${rankHtml}
+
+          <div class="space-y-4">
+            ${QUIZ.map((q, qi) => {
+              const userAns = quizAnswers[qi];
+              const isAnswered = userAns !== undefined;
+              const opts = isHy ? q.optsHy : q.optsDe;
+              return `
+                <div class="glass-card rounded-2xl p-5 space-y-3">
+                  <div class="text-sm sm:text-base font-bold text-white">
+                    <span class="text-amber-300 mr-1">${qi + 1}.</span> ${isHy ? q.qHy : q.qDe}
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${opts.map((opt, oi) => {
+                      let cls = 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-200';
+                      if (isAnswered) {
+                        if (oi === q.ok) cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-200';
+                        else if (oi === userAns) cls = 'bg-rose-500/20 border-rose-400 text-rose-200';
+                        else cls = 'bg-white/5 border-white/5 text-slate-500';
+                      }
+                      return `
+                        <button onclick="if(quizAnswers[${qi}]===undefined){ quizAnswers[${qi}]=${oi}; renderMain(); }"
+                          class="p-3 rounded-xl border text-left text-xs sm:text-sm font-semibold transition cursor-pointer ${cls}">
+                          ${opt}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  ${isAnswered ? `
+                    <p class="text-xs font-medium px-3 py-2 rounded-lg bg-white/5 ${userAns === q.ok ? 'text-emerald-300' : 'text-rose-300'}">
+                      ${userAns === q.ok ? '✓ ' : '✕ '}${isHy ? q.expHy : q.expDe}
+                    </p>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMain() {
+      const container = document.getElementById('app-content');
+      if (currentView === 'overview') {
+        container.innerHTML = renderOverview();
+      } else if (currentView === 'comparison') {
+        container.innerHTML = renderComparison();
+      } else if (currentView === 'quiz') {
+        container.innerHTML = renderQuiz();
+      } else {
+        const brand = BRANDS.find(b => b.id === currentView);
+        container.innerHTML = brand ? renderBrandPage(brand) : renderOverview();
+      }
+    }
+
+    function renderAll() {
+      renderHeaderAndNav();
+      renderMain();
+    }
+
+    // Initialize on load
+    renderAll();
+  </script>
+</body>
+</html>
